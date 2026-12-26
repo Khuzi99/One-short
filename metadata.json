@@ -1,0 +1,6 @@
+{
+  "name": "One Short",
+  "description": "Find and fill local sports games, training sessions, and courts in Islamabad. Paste a WhatsApp invite in English or Roman Urdu to post a game and match reliable players.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -2,8 +2,11 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   Clock,
+  ExternalLink,
   GitCompareArrows,
+  Link2,
   MapPin,
+  Share2,
   Sparkles,
 } from 'lucide-react';
 import { api } from '../api';
@@ -93,6 +96,22 @@ export function TrainingDetailsPage({
       b.sport === activeRow.sport &&
       b.bookingType === 'monthly'
   );
+
+  const directUrl = `${window.location.origin}/?training=${encodeURIComponent(training.id)}`;
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${training.venue}, ${training.address || training.area}, ${training.city}, ${training.province}, Pakistan`
+  )}`;
+  const whatsAppText = `${training.academy} (${training.coachName})\nSports: ${training.sports.map((s) => s.sport).join(', ')}\nVenue: ${training.venue}, ${training.area}, ${training.city}, ${training.province}\nSchedule: ${training.days.join(', ')} · ${training.timeRange}\nFrom ${formatPkr(training.lowestMonthly)} / month\n\nDetails: ${directUrl}\nMaps: ${googleMapsUrl}`;
+  const whatsAppUrl = `https://wa.me/?text=${encodeURIComponent(whatsAppText)}`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(directUrl);
+      onToast('Direct academy link copied.');
+    } catch {
+      onToast('Copy the URL from your browser address bar.');
+    }
+  };
 
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 pt-5 md:pt-7 space-y-6">
@@ -234,22 +253,38 @@ export function TrainingDetailsPage({
             </div>
           </section>
 
-          <PakistanMap
-            compact
-            label={`${training.venue} · ${training.city}, ${training.province}`}
-            pins={[
-              {
-                id: training.id,
-                title: training.academy,
-                subtitle: training.address,
-                area: training.area,
-                city: training.city,
-                province: training.province,
-                sport: training.sports[0].sport,
-                priceLabel: formatPkr(training.lowestMonthly),
-              },
-            ]}
-          />
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-extrabold text-[#F2F6F4]">
+                Map location
+              </h2>
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#0F1E22] border border-[#23454E] text-[#00D4FF] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#14282E] transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Open in Google Maps</span>
+              </a>
+            </div>
+            <PakistanMap
+              compact
+              label={`${training.venue} · ${training.city}, ${training.province}`}
+              pins={[
+                {
+                  id: training.id,
+                  title: training.academy,
+                  subtitle: training.address,
+                  area: training.area,
+                  city: training.city,
+                  province: training.province,
+                  sport: training.sports[0].sport,
+                  priceLabel: formatPkr(training.lowestMonthly),
+                },
+              ]}
+            />
+          </section>
         </div>
 
         {/* Sticky Action Column */}
@@ -334,6 +369,36 @@ export function TrainingDetailsPage({
                 <GitCompareArrows className="w-4 h-4" />
                 <span>{isCompared ? 'Added to Compare' : 'Compare'}</span>
               </button>
+
+              <a
+                href={whatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[46px] rounded-2xl bg-[#1D2925] border border-[#2C3E38] text-[#F2F6F4] font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-[#24342F] transition-colors"
+              >
+                <Share2 className="w-4 h-4 text-[#00E58F]" />
+                <span>Share to WhatsApp</span>
+              </a>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="min-h-[44px] rounded-xl bg-[#0F1715] border border-[#23322D] text-[#D6E0DC] font-bold text-xs inline-flex items-center justify-center gap-1.5 hover:border-[#00E58F]/50 cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5 text-[#00E58F]" />
+                  <span>Copy link</span>
+                </button>
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] rounded-xl bg-[#0F1715] border border-[#23322D] text-[#D6E0DC] font-bold text-xs inline-flex items-center justify-center gap-1.5 hover:border-[#00D4FF]/50"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#00D4FF]" />
+                  <span>Directions</span>
+                </a>
+              </div>
             </div>
           </div>
         </aside>

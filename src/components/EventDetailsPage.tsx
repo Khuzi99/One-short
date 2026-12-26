@@ -6,6 +6,8 @@ import {
   Check,
   Clock,
   Copy,
+  ExternalLink,
+  Link2,
   Loader2,
   MapPin,
   Share2,
@@ -174,6 +176,17 @@ export function EventDetailsPage({
     }
   };
 
+  const getDirectUrl = () => {
+    if (!event) return '';
+    return `${window.location.origin}/?event=${encodeURIComponent(event.id)}`;
+  };
+
+  const getGoogleMapsUrl = () => {
+    if (!event) return 'https://www.google.com/maps';
+    const q = `${event.venue}, ${event.address || event.area}, ${event.city}, ${event.province}, Pakistan`;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  };
+
   const buildWhatsAppText = () => {
     if (!event) return '';
     const sportLines = event.sports
@@ -182,15 +195,24 @@ export function EventDetailsPage({
           `• ${s.sport} (${s.format}): ${formatFeeRange(s.minFee, s.maxFee)} ${s.feeBasis} — ${s.spotsLeft} left`
       )
       .join('\n');
-    return `${event.title}\nVenue: ${event.venue}, ${event.area}, Islamabad\nWhen: ${formatEventDate(event.date)} at ${formatTime12h(event.time)}\nOrganiser: ${event.organiser}\n\nSports:\n${sportLines}\n\nFound on One Short.`;
+    return `${event.title}\nVenue: ${event.venue}, ${event.area}, ${event.city}, ${event.province}\nWhen: ${formatEventDate(event.date)} at ${formatTime12h(event.time)}\nOrganiser: ${event.organiser}\n\nSports:\n${sportLines}\n\nOpen event: ${getDirectUrl()}\nMaps: ${getGoogleMapsUrl()}`;
   };
 
   const handleCopyShare = async () => {
     try {
       await navigator.clipboard.writeText(buildWhatsAppText());
-      onToast('WhatsApp message copied.');
+      onToast('WhatsApp invite copied.');
     } catch {
       onToast('Tap Share to WhatsApp to send directly.');
+    }
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(getDirectUrl());
+      onToast('Direct event link copied.');
+    } catch {
+      onToast('Copy the URL from your browser address bar.');
     }
   };
 
@@ -221,6 +243,7 @@ export function EventDetailsPage({
   }
 
   const whatsAppUrl = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppText())}`;
+  const googleMapsUrl = getGoogleMapsUrl();
 
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 pt-5 md:pt-7 space-y-6">
@@ -368,9 +391,20 @@ export function EventDetailsPage({
 
           {/* Interactive Map Location */}
           <section className="space-y-2.5">
-            <h2 className="font-display text-xl font-extrabold text-[#F2F6F4]">
-              Map location
-            </h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-extrabold text-[#F2F6F4]">
+                Map location
+              </h2>
+              <a
+                href={googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#15221E] border border-[#284239] text-[#00E58F] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#1B2C26] transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Open in Google Maps</span>
+              </a>
+            </div>
             <PakistanMap
               compact
               label={`${event.venue} · ${event.city}, ${event.province}`}
@@ -409,7 +443,7 @@ export function EventDetailsPage({
               {matching ? (
                 <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#9BA9A3]">
                   <Loader2 className="w-5 h-5 animate-spin text-[#00E58F]" />
-                  <span>Ranking Islamabad players...</span>
+                  <span>Ranking Pakistan players...</span>
                 </div>
               ) : matches && matches.length === 0 ? (
                 <p className="text-sm text-[#8F9E98]">
@@ -611,6 +645,26 @@ export function EventDetailsPage({
                 >
                   <Copy className="w-4 h-4" />
                 </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="min-h-[44px] rounded-xl bg-[#0F1715] border border-[#23322D] text-[#D6E0DC] font-bold text-xs inline-flex items-center justify-center gap-1.5 hover:border-[#00E58F]/50 cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5 text-[#00E58F]" />
+                  <span>Copy link</span>
+                </button>
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] rounded-xl bg-[#0F1715] border border-[#23322D] text-[#D6E0DC] font-bold text-xs inline-flex items-center justify-center gap-1.5 hover:border-[#00D4FF]/50"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#00D4FF]" />
+                  <span>Directions</span>
+                </a>
               </div>
             </div>
           </div>

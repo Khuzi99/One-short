@@ -169,15 +169,31 @@ export function EventsPage({
 
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-6 pt-5 md:pt-7 space-y-6">
-      {/* Bold Dark Hero */}
-      <section className="rounded-3xl border border-[#22302B] bg-[#111917] p-5 md:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#00E58F]">
+      {/* Photographic Floodlit Stadium Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#243831] bg-[#0E1513] p-5 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)]">
+        <img
+          src="/src/assets/images/hero_islamabad_turf_1798293656190.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-45 scale-[1.02]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#090D0C]/95 via-[#0B1411]/82 to-[#090D0C]/70"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#090D0C]/85 via-transparent to-[#00E58F]/10"
+        />
+
+        <div className="relative z-10 space-y-3.5 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#090D0C]/75 border border-[#00E58F]/35 text-xs font-bold text-[#00E58F] backdrop-blur-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00E58F]" />
             <span>One Short Pakistan</span>
             <span className="text-[#4B5E57]">·</span>
-            <span className="text-[#9BA9A3] font-medium">All provinces & cities · Sample data labelled</span>
+            <span className="text-[#C4D1CC] font-medium">All provinces & cities · Sample data</span>
           </div>
-          <h1 className="font-display text-[clamp(1.9rem,4vw,2.9rem)] font-extrabold leading-[1.06] tracking-tight text-[#F2F6F4] text-balance">
+          <h1 className="font-display text-[clamp(2rem,4.3vw,3.15rem)] font-extrabold leading-[1.04] tracking-tight text-[#F6FAF8] text-balance drop-shadow-sm">
             Find tonight’s match anywhere in Pakistan.
           </h1>
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -185,7 +201,7 @@ export function EventsPage({
               type="button"
               onClick={handleSurpriseMe}
               disabled={surprising}
-              className="min-h-[50px] px-5 rounded-2xl bg-[#FFB020] text-[#261702] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-65"
+              className="cta-glow-amber min-h-[50px] px-5 rounded-2xl bg-[#FFB020] text-[#261702] font-extrabold text-sm inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-65"
             >
               <Shuffle className="w-4 h-4" />
               <span>{surprising ? 'Picking...' : 'Surprise Me'}</span>
@@ -193,14 +209,14 @@ export function EventsPage({
             <button
               type="button"
               onClick={onGoToCreate}
-              className="min-h-[50px] px-5 rounded-2xl bg-[#00E58F] text-[#052217] font-extrabold text-sm hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+              className="cta-glow-emerald min-h-[50px] px-5 rounded-2xl bg-[#00E58F] text-[#052217] font-extrabold text-sm hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
             >
               Post Event / Poster
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 lg:gap-4 shrink-0">
+        <div className="relative z-10 grid grid-cols-3 gap-3 lg:gap-3.5 shrink-0">
           <StatTile value={liveEvents.length} label="Live now" color="#FF5C8A" />
           <StatTile value={totalOpenSpots} label="Open spots" color="#00E58F" />
           <StatTile value={events.length} label="Events" color="#00D4FF" />
@@ -606,14 +622,14 @@ function StatTile({
   color: string;
 }) {
   return (
-    <div className="rounded-2xl bg-[#0B100F] border border-[#22302B] px-3.5 py-3.5 text-center min-w-[84px]">
+    <div className="glass-stat rounded-2xl border border-white/10 px-3.5 py-3.5 text-center min-w-[88px]">
       <div
         className="font-display text-2xl md:text-3xl font-extrabold tabular-nums"
         style={{ color }}
       >
         {value}
       </div>
-      <div className="text-[11px] font-medium text-[#8F9E98]">{label}</div>
+      <div className="text-[11px] font-semibold text-[#B4C3BD]">{label}</div>
     </div>
   );
 }
@@ -634,8 +650,11 @@ function EventCard({
     <button
       type="button"
       onClick={onSelect}
-      style={{ animationDelay: `${Math.min(index * 45, 220)}ms` }}
-      className="animate-card-rise text-left group bg-[#121917] rounded-3xl border border-[#22302B] overflow-hidden flex flex-col hover:border-[#395148] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E58F]"
+      style={{
+        animationDelay: `${Math.min(index * 45, 220)}ms`,
+        borderTopColor: `${primaryColor}66`,
+      }}
+      className="animate-card-rise card-elevated text-left group bg-[#111917] rounded-3xl border border-[#22322C] border-t-2 overflow-hidden flex flex-col hover:border-[#39574B] hover:-translate-y-1 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E58F]"
     >
       <div className="aspect-[16/10] relative overflow-hidden bg-[#0D1311]">
         <ImageWithFallback

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 import { getCityCoords, getProvinceShort } from '../pakistan';
 import { SPORT_THEME, type SportType } from '../types';
 
@@ -194,15 +194,28 @@ export function PakistanMap({
             <p className="font-display font-extrabold text-sm text-[#F2F6F4] tabular-nums">
               {activePin.priceLabel}
             </p>
-            {onSelectPin && (
-              <button
-                type="button"
-                onClick={() => onSelectPin(activePin.id)}
-                className="min-h-[36px] px-3.5 rounded-xl bg-[#00E58F] text-[#052217] text-xs font-extrabold cursor-pointer hover:brightness-105"
+            <div className="flex items-center justify-end gap-1.5">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${activePin.title} ${activePin.area} ${activePin.city || ''} ${activePin.province || 'Pakistan'}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[36px] px-2.5 rounded-xl bg-[#192521] border border-[#2A3D36] text-[#CBD6D2] text-xs font-bold inline-flex items-center gap-1 hover:text-[#F2F6F4]"
               >
-                View
-              </button>
-            )}
+                <ExternalLink className="w-3 h-3" />
+                <span>Maps</span>
+              </a>
+              {onSelectPin && (
+                <button
+                  type="button"
+                  onClick={() => onSelectPin(activePin.id)}
+                  className="min-h-[36px] px-3.5 rounded-xl bg-[#00E58F] text-[#052217] text-xs font-extrabold cursor-pointer hover:brightness-105"
+                >
+                  View
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

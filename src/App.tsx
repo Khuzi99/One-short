@@ -99,6 +99,26 @@ export default function App() {
         setDrills(drRes.drills);
         setCampuses(lbRes.campuses);
         setEventsError(null);
+
+        // Apply deep-link query params once initial catalog loads
+        const params = new URLSearchParams(window.location.search);
+        const eventParam = params.get('event');
+        const trainingParam = params.get('training');
+        const tabParam = params.get('tab');
+        if (eventParam && evRes.events.some((e) => e.id === eventParam)) {
+          setSelectedEventId(eventParam);
+          setRoute('event-detail');
+        } else if (trainingParam && trRes.trainings.some((t) => t.id === trainingParam)) {
+          setSelectedTrainingId(trainingParam);
+          setRoute('training-detail');
+        } else if (
+          tabParam === 'events' ||
+          tabParam === 'training' ||
+          tabParam === 'create' ||
+          tabParam === 'profile'
+        ) {
+          setRoute(tabParam);
+        }
       })
       .catch((err) => {
         if (!active) return;
@@ -146,8 +166,14 @@ export default function App() {
     return () => source.close();
   }, []);
 
+  const syncUrl = (search: string) => {
+    const nextUrl = `${window.location.pathname}${search}`;
+    window.history.replaceState({}, '', nextUrl);
+  };
+
   const navigateTab = (next: 'events' | 'training' | 'create' | 'profile') => {
     setRoute(next);
+    syncUrl(next === 'events' ? '' : `?tab=${encodeURIComponent(next)}`);
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (next === 'profile') {
       void loadLeaderboard();
@@ -158,12 +184,14 @@ export default function App() {
   const openEventDetails = (eventId: string) => {
     setSelectedEventId(eventId);
     setRoute('event-detail');
+    syncUrl(`?event=${encodeURIComponent(eventId)}`);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const openTrainingDetails = (trainingId: string) => {
     setSelectedTrainingId(trainingId);
     setRoute('training-detail');
+    syncUrl(`?training=${encodeURIComponent(trainingId)}`);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
